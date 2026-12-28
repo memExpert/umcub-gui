@@ -4,6 +4,13 @@
 set -eu
 folder=$1
 out=$2
+# Qt's X11 plugin must not mix a bundled XKB library with the host's other half.
+for lib in libxkbcommon.so.0 libxkbcommon-x11.so.0; do
+    if [ ! -f "$folder/_internal/$lib" ]; then
+        echo "Missing $lib: build the PyInstaller folder with both XKB libraries installed" >&2
+        exit 1
+    fi
+done
 here=$(dirname "$0")
 appdir=$(mktemp -d)/umcub-gui.AppDir
 mkdir -p "$appdir/usr/lib"

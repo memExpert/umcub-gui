@@ -62,10 +62,14 @@ To work on the host library at the same time: `pip install -e ../umcub/tools/hos
 Release: set `__version__` in `umcub_gui/__init__.py` (the package version too), commit, push a tag `v<version>`;
 the Release workflow compiles the translations, builds the Windows zip and the Linux AppImage (PyInstaller,
 `packaging/`), runs `umcub-gui --self-test` in each - every module loaded by name, python-can's interfaces, the
-adapter lists, on Windows candleLight's libusb DLL, the window, the translations - and publishes them.
+adapter lists, on Windows candleLight's libusb DLL, the window and Settings → Cancel, the translations - and
+publishes them. The AppImage also runs the test with Qt's X11 backend under Xvfb.
 Run it by hand from the Actions tab to try a build without a release.
 Locally, in a venv with the program installed (`pip install . pyinstaller`, not `-e`):
 `python tools/translations.py release`, then `pyinstaller --noconfirm packaging/umcub-gui.spec`.
+For the AppImage, install both XKB libraries from the build distribution (on Ubuntu, `libxkbcommon-x11-0`
+brings in the matching `libxkbcommon0`). `packaging/appimage.sh` rejects a folder missing either library so
+Qt cannot combine the bundled library with a potentially incompatible host library.
 
 ## License
 

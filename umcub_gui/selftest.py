@@ -83,15 +83,29 @@ def _app():
 
 def _window():
     from PySide6.QtCore import QSettings
+    from PySide6.QtWidgets import QDialogButtonBox
 
     from .app.history import History
     from .app.settings import Settings
     from .ui.main_window import MainWindow
-    _app()
+    from .ui.settings_dialog import SettingsDialog
+    app = _app()
     with tempfile.TemporaryDirectory() as d:
+        settings = Settings(QSettings(str(Path(d) / "s.ini"), QSettings.Format.IniFormat))
         history = History(Path(d) / "h.sqlite")
-        MainWindow(Settings(QSettings(str(Path(d) / "s.ini"), QSettings.Format.IniFormat)), history).close()
-        history.db.close()
+        window = MainWindow(settings, history)
+        try:
+            window.show()
+            dialog = SettingsDialog(settings, window)
+            dialog.open()
+            app.processEvents()
+            dialog.findChild(QDialogButtonBox).button(QDialogButtonBox.StandardButton.Cancel).click()
+            app.processEvents()
+            if dialog.isVisible() or not window.isVisible():
+                raise RuntimeError("Settings Cancel did not return to the main window")
+        finally:
+            window.close()
+            history.db.close()
 
 
 def _translations():
